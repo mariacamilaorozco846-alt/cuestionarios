@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cuestionario de Hardware y Redes</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0a122a, #1b3556);
+            color: #fff;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            margin-top: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #00eaff;
+            text-shadow: 0 0 10px #00eaff;
+        }
+
+        h3 {
+            text-align: center;
+            color: #fff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            background: #00eaff;
+            color: #000;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #00a6c7;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            margin-top: 10px;
+            outline: none;
+        }
+
+        .hidden { display: none; }
+
+        #pregunta {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .option {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .option:hover {
+            border-color: #00eaff;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .result {
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .correct {
+            background: rgba(0, 255, 100, 0.3);
+        }
+        .incorrect {
+            background: rgba(255, 50, 50, 0.3);
+        }
+
+        /* Imagen temática */
+        .header-img {
+            width: 100%;
+            display: block;
+            margin: 0 auto 20px auto;
+            max-height: 180px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px #00eaff);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="https://cdn-icons-png.flaticon.com/512/3940/3940056.png" class="header-img">
+        <h2>Cuestionario de Hardware y Redes</h2>
+
+        <div id="login">
+            <label>Ingresa tu nombre:</label>
+            <input type="text" id="nombre" placeholder="Nombre del estudiante">
+            <button onclick="iniciarCuestionario()">Iniciar Cuestionario</button>
+        </div>
+
+        <div id="quiz" class="hidden">
+            <h3 id="bienvenida"></h3>
+            <div id="pregunta"></div>
+            <div id="opciones"></div>
+            <button onclick="siguientePregunta()">Siguiente</button>
+        </div>
+
+        <div id="resultadoFinal" class="hidden"></div>
+    </div>
+
+    <script>
+        const bancoPreguntas = [
+            {pregunta: "¿Cuál es la función principal de un router?", opciones: ["Almacenar datos permanentemente", "Interconectar redes y dirigir el tráfico", "Convertir voltajes", "Enfriar componentes"], correcta: 1},
+            {pregunta: "¿Qué componente es considerado el cerebro del computador?", opciones: ["RAM", "Procesador (CPU)", "Disco duro", "Fuente de poder"], correcta: 1},
+            {pregunta: "¿Cuál es la unidad de velocidad de transferencia en redes?", opciones: ["Mbps", "GHz", "RPM", "mAh"], correcta: 0},
+            {pregunta: "¿Qué tipo de cable se usa normalmente en redes LAN?", opciones: ["HDMI", "UTP", "VGA", "USB"], correcta: 1},
+            {pregunta: "¿Cuál de los siguientes es un dispositivo de almacenamiento?", opciones: ["Switch", "Router", "SSD", "Firewall"], correcta: 2}
+        ];
+
+        let preguntasSeleccionadas = [];
+        let indice = 0;
+        let correctas = 0;
+        let respuestas = [];
+
+        function iniciarCuestionario() {
+            const nombre = document.getElementById("nombre").value;
+            if(nombre.trim() === ""){
+                alert("Por favor ingresa tu nombre.");
+                return;
+            }
+
+            document.getElementById("login").classList.add("hidden");
+            document.getElementById("quiz").classList.remove("hidden");
+            document.getElementById("bienvenida").innerText = "Hola " + nombre + ", ¡vamos a comenzar!";
+
+            preguntasSeleccionadas = Array.from({length: 10}, () => bancoPreguntas[Math.floor(Math.random()*bancoPreguntas.length)]);
+            mostrarPregunta();
+        }
+
+        function mostrarPregunta() {
+            const p = preguntasSeleccionadas[indice];
+            document.getElementById("pregunta").innerText = (indice+1) + ". " + p.pregunta;
+
+            let opcionesHTML = "";
+            p.opciones.forEach((op, i) => {
+                opcionesHTML += `
+                    <label class='option'>
+                        <input type='radio' name='opcion' value='${i}'> ${op}
+                    </label>`;
+            });
+            document.getElementById("opciones").innerHTML = opcionesHTML;
+        }
+
+        function siguientePregunta() {
+            const seleccion = document.querySelector("input[name='opcion']:checked");
+            if(!seleccion){
+                alert("Selecciona una opción para continuar.");
+                return;
+            }
+
+            const valor = parseInt(seleccion.value);
+            respuestas.push({
+                pregunta: preguntasSeleccionadas[indice].pregunta,
+                correcta: preguntasSeleccionadas[indice].correcta,
+                elegida: valor,
+                opciones: preguntasSeleccionadas[indice].opciones
+            });
+
+            if(valor === preguntasSeleccionadas[indice].correcta) correctas++;
+
+            indice++;
+
+            if(indice < 10){
+                mostrarPregunta();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            document.getElementById("quiz").classList.add("hidden");
+            const cont = document.getElementById("resultadoFinal");
+            cont.classList.remove("hidden");
+
+            let html = `<h3>Resultados Finales</h3>
+                        <p><strong>Aciertos:</strong> ${correctas} / 10</p>`;
+
+            respuestas.forEach((r, i) => {
+                html += `
+                    <div class='result ${r.correcta === r.elegida ? "correct" : "incorrect"}'>
+                        <strong>${i+1}. ${r.pregunta}</strong><br>
+                        Tu respuesta: ${r.opciones[r.elegida]}<br>
+                        Correcta: ${r.opciones[r.correcta]}
+                    </div>`;
+            });
+
+            cont.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
